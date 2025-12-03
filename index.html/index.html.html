@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الدراسات الاجتماعية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+    font-family: Arial;
+    direction: rtl;
+    background: #e8f5f8;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.container{
+    background: white;
+    padding: 25px;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.2);
+    text-align: center;
+}
+button{
+    padding: 12px 20px;
+    border: none;
+    background: #007b83;
+    color: white;
+    margin: 6px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover{
+    background: #005f63;
+}
+.option{
+    display: block;
+    width: 90%;
+    margin: 10px auto;
+}
+#timer, #score, #questionNum{
+    font-weight: bold;
+    margin: 10px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- القائمة الرئيسية -->
+<div id="menu" class="container">
+    <h1>لعبة الدراسات الاجتماعية</h1>
+    <input id="playerName" placeholder="أدخل اسمك" style="padding:10px;font-size:16px;width:80%;border-radius:8px;border:1px solid #ccc;">
+    <br><br>
+    <button onclick="startGame()">ابدأ اللعب</button>
+    <button onclick="showTop()">Top 100</button>
+</div>
+
+<!-- قسم اللعبة -->
+<div id="quiz" class="container" style="display:none;">
+    <div id="questionNum"></div>
+    <div id="timer"></div>
+    <div id="score"></div>
+    <div id="question" style="font-size:20px;margin-bottom:15px;"></div>
+    <div id="options"></div>
+</div>
+
+<!-- قائمة Top 100 -->
+<div id="top" class="container" style="display:none;">
+    <h2>أفضل 100 لاعب</h2>
+    <ol id="topList"></ol>
+    <button onclick="back()">رجوع</button>
+</div>
+
+<script>
+// =============================
+//   قائمة التوب المشتركة
+// =============================
+let topList = []; // التوب 100
+
+// =============================
+//        أسئلة اللعبة
+// =============================
+const questions = [
+
+{ q:"ما هي عاصمة فلسطين؟",
+  options:["غزة","القدس","رام الله","الخليل"],
+  answer:1 },
+
+{ q:"أي من المدن التالية مدينة ساحلية؟",
+  options:["جنين","يافا","نابلس","الخليل"],
+  answer:1 },
+
+{ q:"من أحد معالم مدينة القدس:",
+  options:["كنيسة المهد","المسجد الأقصى","المسجد الإبراهيمي","دير مار سابا"],
+  answer:1 },
+
+{ q:"ما هي الأقاليم المناخية لفلسطين؟",
+  options:["إقليم البحر المتوسط","الإقليم شبه الصحراوي","الإقليم الجاف","جميع ما ذكر"],
+  answer:3 },
+
+{ q:"تمتاز هضبة النقب بمناخها:",
+  options:["المتوسطي","الصحراوي","البحر المتوسط","القطبي"],
+  answer:1 },
+
+{ q:"ما المنطقة التي لا توجد فيها جبال؟",
+  options:["شرق فلسطين","غرب فلسطين","جنوب فلسطين","شمال فلسطين"],
+  answer:2 },
+
+{ q:"يحد فلسطين من الشرق:",
+  options:["لبنان","الأردن","سوريا","مصر"],
+  answer:1 },
+
+{ q:"أين يقع المسجد الإبراهيمي؟",
+  options:["غزة","بيت لحم","الخليل","نابلس"],
+  answer:2 },
+
+{ q:"في أي عام حدثت النكسة؟",
+  options:["1948","1967","1917","1993"],
+  answer:1 },
+
+{ q:"أين تقع الأغوار؟",
+  options:["غرب فلسطين","شرق فلسطين","جنوب فلسطين","وسط فلسطين"],
+  answer:1 },
+
+{ q:"أقدم مدينة في فلسطين:",
+  options:["أريحا","القدس","نابلس","الخليل"],
+  answer:0 },
+
+{ q:"كان التعليم في أواخر الحكم العثماني يتم في:",
+  options:["المدارس الحكومية","الشوارع","الكتاتيب والمساجد","الجامعات"],
+  answer:2 },
+
+{ q:"أعلى جبل في فلسطين:",
+  options:["جبل النبي يونس","جبل المكبر","جبل الجرمق","تل العاصور"],
+  answer:2 },
+
+{ q:"مساحة المسجد الأقصى:",
+  options:["144 دونم","130 دونم","180 دونم","160 دونم"],
+  answer:0 },
+
+{ q:"ما الاسم الذي أطلقه الرومان على القدس:",
+  options:["يبوس","بيت المقدس","إيلياء","أورشليم"],
+  answer:2 },
+
+{ q:"متى بدأ الاحتلال البريطاني لفلسطين؟",
+  options:["1917","1936","1929","1945"],
+  answer:0 },
+
+{ q:"معركة حطين كانت عام:",
+  options:["1187","1150","1212","1100"],
+  answer:0 },
+
+{ q:"مساحة فلسطين:",
+  options:["27027 كم²","30000 كم²","25000 كم²","20000 كم²"],
+  answer:0 },
+
+{ q:"التربة المنتشرة في السهل الساحلي:",
+  options:["الحمراء","الصفراء","البنية","جميع ما ذكر"],
+  answer:3 },
+
+{ q:"شكل قبة الصخرة:",
+  options:["ثماني","سداسي","سباعي","خماسي"],
+  answer:0 },
+
+{ q:"جامعة الأزهر تقع في:",
+  options:["غزة","الخليل","نابلس","رام الله"],
+  answer:0 },
+
+{ q:"أي المدن كانت ضمن ولاية بيروت؟",
+  options:["الخليل","حيفا","نابلس","جنين"],
+  answer:1 },
+
+{ q:"تهب رياح الخماسين في فصل:",
+  options:["الربيع","الصيف","الشتاء","الخريف"],
+  answer:1 },
+
+{ q:"اتفاقية تقسيم بلاد الشام والعراق عام 1916:",
+  options:["بلفور","سايكس بيكو","سان ريمو","كامب ديفيد"],
+  answer:1 },
+
+{ q:"صدر وعد بلفور بتاريخ:",
+  options:["1917/11/2","1917/1/1","1916/10/1","1918/3/1"],
+  answer:0 },
+
+{ q:"أي مما يلي لم يكن ضمن لواء نابلس؟",
+  options:["طولكرم","جنين","عكا","بيسان"],
+  answer:2 },
+
+{ q:"من أمثلة الطبقة العليا في أواخر الحكم العثماني:",
+  options:["الحرفيون","البدو","التجار الكبار","الفلاحون"],
+  answer:2 },
+
+{ q:"النظام الذي كان قائمًا على تحصل الضرائب من الفلاحين:",
+  options:["نظام الالتزام","نظام الإقطاع","الضرائب المباشرة","الجمعيات"],
+  answer:0 },
+
+{ q:"من الآثار الإيجابية للإرساليات التبشيرية:",
+  options:["تنشيط التعليم","إدخال المطابع","إصدار صحف فلسطينيه","جميع ما ذكر"],
+  answer:3 },
+
+{ q:"من أمثلة التجمعات العمرانية:",
+  options:["المجمع الروسي في القدس","مستشفى العيون البريطاني","المستشفى الفرنسي","الجمعية البريطانية"],
+  answer:0 }
+
+];
+
+// ============================
+//        المتغيرات
+// ============================
+let index = 0;
+let score = 0;
+let timer;
+let timeLeft = 15;
+let playerName = "";
+
+// ============================
+//        بدء اللعبة
+// ============================
+function startGame(){
+    playerName = document.getElementById("playerName").value.trim();
+    if(playerName === ""){
+        alert("أدخل اسمك الثنائي!");
+        return;
+    }
+    index = 0;
+    score = 0;
+    document.getElementById("menu").style.display="none";
+    document.getElementById("quiz").style.display="block";
+    loadQuestion();
+}
+
+// ============================
+//       تحميل سؤال
+// ============================
+function loadQuestion(){
+    if(index >= questions.length){
+        endGame();
+        return;
+    }
+
+    timeLeft = 15;
+    updateTimer();
+
+    const q = questions[index];
+    document.getElementById("questionNum").innerHTML = "السؤال " + (index+1) + " من " + questions.length;
+    document.getElementById("question").innerHTML = q.q;
+    document.getElementById("score").innerHTML = "النقاط: " + score;
+
+    let html = "";
+    q.options.forEach((op,i)=>{
+        html += `<button class="option" onclick="selectOption(${i})">${op}</button>`;
+    });
+    document.getElementById("options").innerHTML = html;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            selectOption(-1);
+        }
+    }, 1000);
+}
+
+// ============================
+//      تحديث التايمر
+// ============================
+function updateTimer(){
+    document.getElementById("timer").innerHTML = "الوقت: " + timeLeft;
+}
+
+// ============================
+//      اختيار جواب
+// ============================
+function selectOption(choice){
+    clearInterval(timer);
+    if(choice === questions[index].answer){
+        score += timeLeft;
+    }
+    index++;
+    loadQuestion();
+}
+
+// ============================
+//       نهاية اللعبة
+// ============================
+function endGame(){
+    alert("انتهت اللعبة! مجموع نقاطك: " + score);
+    saveScore(playerName, score);
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("menu").style.display="block";
+}
+
+// ============================
+//      حفظ النتيجة في التوب
+// ============================
+function saveScore(name, score){
+    topList.push({name, score});
+    topList.sort((a,b) => b.score - a.score);
+    if(topList.length > 100) topList = topList.slice(0,100);
+}
+
+// ============================
+//        عرض التوب 100
+// ============================
+function showTop(){
+    document.getElementById("menu").style.display="none";
+    document.getElementById("top").style.display="block";
+
+    let html = "";
+    topList.forEach(item => {
+        html += `<li>${item.name}: ${item.score}</li>`;
+    });
+
+    document.getElementById("topList").innerHTML = html;
+}
+
+// ============================
+//          رجوع
+// ============================
+function back(){
+    document.getElementById("top").style.display="none";
+    document.getElementById("menu").style.display="block";
+}
+</script>
+
+</body>
+</html>
